@@ -40,7 +40,7 @@ create table if not exists public.tracks (
   album text not null default 'Single' check (char_length(album) <= 160),
   duration double precision not null default 0 check (duration >= 0),
   file_size bigint not null check (file_size > 0 and file_size <= 26214400),
-  mime_type text not null check (mime_type in ('audio/mpeg', 'audio/mp3')),
+  mime_type text not null check (mime_type like 'audio/%'),
   storage_path text not null,
   cover_data_url text,
   created_at timestamptz not null default now()

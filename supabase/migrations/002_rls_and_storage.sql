@@ -188,19 +188,19 @@ create policy "messages_select_room" on public.messages
 create policy "messages_insert_room" on public.messages
   for insert with check (public.has_room_access(room_id));
 
--- Private Storage Bucket for room MP3 files (25MB max, MP3 only)
+-- Private Storage Bucket for room audio files (25MB max, any audio/* MIME type)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'room-audio',
   'room-audio',
   false,
   26214400,
-  array['audio/mpeg', 'audio/mp3']
+  array['audio/*']
 )
 on conflict (id) do update set
   public = false,
   file_size_limit = 26214400,
-  allowed_mime_types = array['audio/mpeg', 'audio/mp3'];
+  allowed_mime_types = array['audio/*'];
 
 -- Storage RLS: path format is "<room_id>/<track_uuid>.mp3"
 create policy "room_audio_select" on storage.objects

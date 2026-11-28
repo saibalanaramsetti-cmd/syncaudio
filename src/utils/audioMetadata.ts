@@ -8,11 +8,22 @@ export interface ValidationResult {
   error?: string;
 }
 
+const ALLOWED_AUDIO_EXTENSIONS = new Set([
+  '.mp3',
+  '.m4a',
+  '.aac',
+  '.wav',
+  '.ogg',
+  '.flac',
+  '.webm',
+  '.opus',
+  '.mp4',
+]);
+
 /**
- * Validate that a user-selected file is a genuine MP3 within the 25MB limit.
- * Checks extension, MIME type, size, and MP3/ID3v2 magic header bytes.
+ * Validate that a user-selected file is an audio file within the 25 MB limit.
  */
-export async function validateMp3File(file: File): Promise<ValidationResult> {
+export async function validateAudioFile(file: File): Promise<ValidationResult> {
   if (file.size === 0) {
     return { valid: false, error: `"${file.name}" is empty.` };
   }
@@ -24,28 +35,20 @@ export async function validateMp3File(file: File): Promise<ValidationResult> {
   }
 
   const lowerName = file.name.toLowerCase();
-  const validMime =
-    file.type === 'audio/mpeg' ||
-    file.type === 'audio/mp3' ||
-    file.type === '' ||
-    lowerName.endsWith('.mp3');
+  const dotIdx = lowerName.lastIndexOf('.');
+  const ext = dotIdx >= 0 ? lowerName.slice(dotIdx) : '';
+  const hasAudioMime = file.type.startsWith('audio/') || file.type === 'video/webm';
+  const hasAudioExt = ALLOWED_AUDIO_EXTENSIONS.has(ext);
 
-  if (!validMime) {
-    return { valid: false, error: `"${file.name}" is not an MP3 audio file.` };
-  }
-
-  // Inspect first 4 bytes for ID3v2 ("ID3") or MPEG frame sync (0xFF 0xE0..0xFF)
-  const headerBuf = await file.slice(0, 4).arrayBuffer();
-  const bytes = new Uint8Array(headerBuf);
-  const isId3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
-  const isMpegSync = bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
-
-  if (!isId3 && !isMpegSync && !lowerName.endsWith('.mp3')) {
-    return { valid: false, error: `"${file.name}" failed MP3 header verification.` };
+  if (!hasAudioMime && !hasAudioExt) {
+    return { valid: false, error: `"${file.name}" is not a supported audio file.` };
   }
 
   return { valid: true };
 }
+
+/** @deprecated Use validateAudioFile instead */
+export const validateMp3File = validateAudioFile;
 
 function decodeTextFrame(bytes: Uint8Array): string {
   if (bytes.length === 0) return '';

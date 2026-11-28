@@ -36,7 +36,7 @@ describe('Room Code & Validation', () => {
     expect(formatDuration(125)).toBe('2:05');
   });
 
-  it('rejects empty or non-MP3 files', async () => {
+  it('rejects empty or non-audio files and accepts supported audio formats', async () => {
     const emptyFile = new File([], 'empty.mp3', { type: 'audio/mpeg' });
     const res1 = await validateMp3File(emptyFile);
     expect(res1.valid).toBe(false);
@@ -47,7 +47,9 @@ describe('Room Code & Validation', () => {
 
     const id3Bytes = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x00, 0x00]);
     const validMp3 = new File([id3Bytes], 'song.mp3', { type: 'audio/mpeg' });
-    const res3 = await validateMp3File(validMp3);
-    expect(res3.valid).toBe(true);
+    expect((await validateMp3File(validMp3)).valid).toBe(true);
+
+    const validM4a = new File([id3Bytes], 'song.m4a', { type: 'audio/mp4' });
+    expect((await validateMp3File(validM4a)).valid).toBe(true);
   });
 });

@@ -33,10 +33,10 @@ export function QueuePanel({
         {onUploadFile && (
           <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white cursor-pointer transition">
             <Upload className="w-3.5 h-3.5" />
-            <span>{isUploading ? 'Uploading MP3...' : 'Add MP3 Track'}</span>
+            <span>{isUploading ? 'Uploading audio...' : 'Add Audio Track'}</span>
             <input
               type="file"
-              accept=".mp3,audio/mpeg,audio/mp3"
+              accept="audio/*"
               disabled={isUploading}
               className="hidden"
               onChange={(e) => {
@@ -54,7 +54,7 @@ export function QueuePanel({
           <Music className="w-8 h-8 text-zinc-500 mx-auto" />
           <p className="text-sm font-medium text-zinc-300">Queue is empty</p>
           <p className="text-xs text-zinc-500">
-            Upload an MP3 (up to 25 MB) to start listening together.
+            Upload an audio file (MP3, M4A, WAV, OGG, FLAC — up to 25 MB) to start listening together.
           </p>
         </div>
       ) : (

@@ -1,5 +1,5 @@
 import type { QueueItem, RoomCredentials, TrackMetadata } from '../types';
-import { extractTrackMetadata, validateMp3File } from '../utils/audioMetadata';
+import { extractTrackMetadata, validateAudioFile } from '../utils/audioMetadata';
 import { safeRandomUUID } from '../utils/roomCode';
 import { getRoomScopedSupabase } from './supabase';
 
@@ -12,20 +12,22 @@ export async function uploadRoomTrack(params: {
   displayName: string;
   nextPosition: number;
 }): Promise<{ track: TrackMetadata; queueItem: QueueItem }> {
-  const validation = await validateMp3File(params.file);
+  const validation = await validateAudioFile(params.file);
   if (!validation.valid) {
-    throw new Error(validation.error || 'Invalid MP3 file.');
+    throw new Error(validation.error || 'Invalid audio file.');
   }
 
   const meta = await extractTrackMetadata(params.file, 'supabase');
   const trackId = safeRandomUUID();
-  const storagePath = `${params.creds.roomId}/${trackId}.mp3`;
+  const rawExt = params.file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const storagePath = `${params.creds.roomId}/${trackId}.${rawExt}`;
+  const mimeType = params.file.type || 'audio/mpeg';
   const scoped = getRoomScopedSupabase(params.creds.inviteToken, params.creds.hostToken);
 
   const { error: uploadError } = await scoped.storage
     .from(AUDIO_BUCKET)
     .upload(storagePath, params.file, {
-      contentType: 'audio/mpeg',
+      contentType: mimeType,
       upsert: false,
     });
 
@@ -45,7 +47,7 @@ export async function uploadRoomTrack(params: {
     album: meta.album.slice(0, 160),
     duration: meta.duration,
     file_size: params.file.size,
-    mime_type: 'audio/mpeg',
+    mime_type: mimeType,
     storage_path: storagePath,
     cover_data_url: coverToStore,
   });
