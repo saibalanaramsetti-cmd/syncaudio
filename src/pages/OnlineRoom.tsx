@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import QRCode from 'qrcode';
 import {
   AlertTriangle,
   Check,
@@ -9,11 +10,13 @@ import {
   LogOut,
   Pause,
   Play,
+  QrCode,
   Radio,
   RefreshCw,
   SkipBack,
   SkipForward,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { useSyncTune } from '../context/SyncTuneContext';
 import { isSupabaseConfigured } from '../services/supabase';
@@ -41,6 +44,8 @@ export function OnlineRoom() {
   );
   const [isUploading, setIsUploading] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const [pendingAction, setPendingAction] = useState<'create' | 'join' | null>(null);
 
   const isHost = Boolean(room.credentials?.isHost);
@@ -174,6 +179,22 @@ export function OnlineRoom() {
       title: 'Invite Link Copied',
       message: 'Friends can open this link to join without an account.',
     });
+  };
+
+  const handleOpenQr = async () => {
+    if (!room.credentials) return;
+    const url = buildInviteUrl(room.credentials.code);
+    try {
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 240,
+        margin: 2,
+        color: { dark: '#09090d', light: '#ffffff' },
+      });
+      setQrDataUrl(dataUrl);
+      setShowQrModal(true);
+    } catch {
+      pushToast({ type: 'error', title: 'Could not generate QR code' });
+    }
   };
 
   if (connectionStatus === 'offline') {
@@ -330,6 +351,15 @@ export function OnlineRoom() {
               </button>
 
               <button
+                onClick={() => void handleOpenQr()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/12 text-xs font-medium text-zinc-200 transition"
+                title="Show QR Code for friends to scan"
+              >
+                <QrCode className="w-3.5 h-3.5 text-violet-300" />
+                <span>QR Code</span>
+              </button>
+
+              <button
                 onClick={sync.resyncNow}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/12 text-xs font-medium text-zinc-200 transition"
                 title="Force re-sync with host clock"
@@ -463,6 +493,47 @@ export function OnlineRoom() {
           if (action === 'join') void executeJoin(name);
         }}
       />
+
+      {/* QR Code Join Modal */}
+      {showQrModal && room.credentials && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="glass-card rounded-2xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">Scan to Join Room</h3>
+              <button
+                onClick={() => setShowQrModal(false)}
+                className="text-zinc-400 hover:text-zinc-200 p-1"
+                aria-label="Close QR modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {qrDataUrl && (
+              <div className="bg-white p-3 rounded-2xl inline-block mx-auto shadow-lg">
+                <img
+                  src={qrDataUrl}
+                  alt={`QR Code for room ${room.credentials.code}`}
+                  className="w-48 h-48"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <div className="text-xs text-zinc-400">Or enter 6-character code:</div>
+              <div className="font-mono text-2xl font-extrabold tracking-widest text-violet-300">
+                {room.credentials.code}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
