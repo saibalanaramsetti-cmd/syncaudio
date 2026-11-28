@@ -3,6 +3,8 @@ import {
   Music2,
   Pause,
   Play,
+  SkipBack,
+  SkipForward,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -10,15 +12,34 @@ import { useSyncTune } from '../../context/SyncTuneContext';
 import { formatDuration } from '../../utils/audioMetadata';
 
 export function PlayerBar() {
-  const { audio, room } = useSyncTune();
+  const { audio, room, onlineSync } = useSyncTune();
   const track = audio.currentTrack;
 
+  const isOnlineHost = Boolean(room.credentials?.isHost);
   const isOnlineSyncedListener = Boolean(
     track?.source === 'supabase' && room.credentials && !room.credentials.isHost
   );
   const canListenerUnlockPlay = Boolean(
     isOnlineSyncedListener && room.playbackState?.isPlaying && !audio.isPlaying
   );
+
+  const handleSkip = async (dir: 1 | -1) => {
+    if (!isOnlineHost || room.queue.length === 0) return;
+    const idx = room.queue.findIndex(
+      (q) => q.trackId === (room.playbackState?.currentTrackId ?? track?.id)
+    );
+    const nextIdx =
+      idx === -1 ? 0 : (idx + dir + room.queue.length) % room.queue.length;
+    const target = room.queue[nextIdx];
+    if (target) {
+      onlineSync.resetLoadedTrack();
+      await room.broadcastPlayback({
+        currentTrackId: target.trackId,
+        isPlaying: true,
+        playbackPosition: 0,
+      });
+    }
+  };
 
   const handlePlayPause = async () => {
     if (!track) return;
@@ -95,6 +116,15 @@ export function PlayerBar() {
         <div className="flex-1 w-full flex flex-col items-center gap-1.5">
           <div className="flex items-center gap-3">
             <button
+              onClick={() => void handleSkip(-1)}
+              disabled={!isOnlineHost || room.queue.length === 0}
+              className="p-1.5 rounded-lg text-zinc-300 hover:text-white disabled:opacity-35 transition"
+              title="Previous track"
+            >
+              <SkipBack className="w-4 h-4" />
+            </button>
+
+            <button
               onClick={() => void handlePlayPause()}
               disabled={!track || (isOnlineSyncedListener && !canListenerUnlockPlay)}
               className="w-9 h-9 rounded-full bg-violet-600 hover:bg-violet-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white flex items-center justify-center shadow-lg shadow-violet-600/30 transition"
@@ -113,6 +143,15 @@ export function PlayerBar() {
               ) : (
                 <Play className="w-4 h-4 ml-0.5" />
               )}
+            </button>
+
+            <button
+              onClick={() => void handleSkip(1)}
+              disabled={!isOnlineHost || room.queue.length === 0}
+              className="p-1.5 rounded-lg text-zinc-300 hover:text-white disabled:opacity-35 transition"
+              title="Next track"
+            >
+              <SkipForward className="w-4 h-4" />
             </button>
           </div>
 

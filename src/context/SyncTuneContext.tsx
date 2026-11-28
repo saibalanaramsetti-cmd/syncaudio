@@ -54,7 +54,10 @@ export function SyncTuneProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const audio = useAudio();
+  const handleTrackEndedRef = React.useRef<() => void>(() => {});
+  const audio = useAudio({
+    onTrackEnded: () => handleTrackEndedRef.current(),
+  });
   const room = useRoom(identity.participantId, identity.displayName || 'Guest', () => {
     audio.clearAudio();
     pushToast({
@@ -78,6 +81,29 @@ export function SyncTuneProvider({ children }: { children: React.ReactNode }) {
     getIsPaused: audio.getIsPaused,
     setPlaybackRate: audio.setPlaybackRate,
   });
+
+  useEffect(() => {
+    handleTrackEndedRef.current = () => {
+      if (!isOnlineHost || !room.credentials || room.queue.length === 0) return;
+      const currentId = room.playbackState?.currentTrackId ?? audio.currentTrack?.id;
+      const idx = room.queue.findIndex((q) => q.trackId === currentId);
+      const nextIdx = idx + 1;
+      if (nextIdx >= 0 && nextIdx < room.queue.length) {
+        const nextItem = room.queue[nextIdx];
+        onlineSync.resetLoadedTrack();
+        void room.broadcastPlayback({
+          currentTrackId: nextItem.trackId,
+          isPlaying: true,
+          playbackPosition: 0,
+        });
+      }
+    };
+  }, [
+    isOnlineHost,
+    room,
+    audio.currentTrack?.id,
+    onlineSync,
+  ]);
 
   const sendHostTick = room.sendHostTick;
   useEffect(() => {
