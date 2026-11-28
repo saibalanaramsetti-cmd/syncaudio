@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables (never commit real .env)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS files
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
