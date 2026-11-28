@@ -1,6 +1,7 @@
 import type { QueueItem, RoomCredentials, TrackMetadata } from '../types';
 import { extractTrackMetadata, validateAudioFile } from '../utils/audioMetadata';
 import { safeRandomUUID } from '../utils/roomCode';
+import { extractYouTubeVideoId, fetchYouTubeMetadata } from '../utils/youtube';
 import { getRoomScopedSupabase } from './supabase';
 
 const AUDIO_BUCKET = 'room-audio';
@@ -93,6 +94,84 @@ export async function uploadRoomTrack(params: {
   return { track, queueItem };
 }
 
+export async function addYoutubeTrackToRoom(params: {
+  creds: RoomCredentials;
+  youtubeUrl: string;
+  participantId: string;
+  displayName: string;
+  nextPosition: number;
+}): Promise<{ track: TrackMetadata; queueItem: QueueItem }> {
+  const videoId = extractYouTubeVideoId(params.youtubeUrl);
+  if (!videoId) {
+    throw new Error('Invalid YouTube URL. Paste a valid youtube.com or youtu.be link.');
+  }
+
+  const ytMeta = await fetchYouTubeMetadata(videoId);
+  const trackId = safeRandomUUID();
+  const storagePath = `youtube:${videoId}`;
+  const scoped = getRoomScopedSupabase(params.creds.inviteToken, params.creds.hostToken);
+
+  const { error: trackError } = await scoped.from('tracks').insert({
+    id: trackId,
+    room_id: params.creds.roomId,
+    uploaded_by: params.participantId,
+    title: ytMeta.title,
+    artist: ytMeta.author,
+    album: 'YouTube',
+    duration: 0,
+    file_size: 1,
+    mime_type: 'audio/youtube',
+    storage_path: storagePath,
+    cover_data_url: ytMeta.thumbnailUrl,
+  });
+
+  if (trackError) {
+    throw new Error(`Failed to save YouTube track: ${trackError.message}`);
+  }
+
+  const queueId = safeRandomUUID();
+  const { error: queueError } = await scoped.from('queue').insert({
+    id: queueId,
+    room_id: params.creds.roomId,
+    track_id: trackId,
+    added_by: params.participantId,
+    added_by_name: params.displayName.trim().slice(0, 40),
+    position: params.nextPosition,
+    is_played: false,
+  });
+
+  if (queueError) {
+    throw new Error(`Failed to add YouTube track to queue: ${queueError.message}`);
+  }
+
+  const track: TrackMetadata = {
+    id: trackId,
+    title: ytMeta.title,
+    artist: ytMeta.author,
+    album: 'YouTube',
+    duration: 0,
+    artworkUrl: ytMeta.thumbnailUrl,
+    mimeType: 'audio/youtube',
+    storagePath,
+    addedAt: new Date().toISOString(),
+    source: 'youtube',
+  };
+
+  const queueItem: QueueItem = {
+    id: queueId,
+    roomId: params.creds.roomId,
+    trackId,
+    track,
+    addedBy: params.participantId,
+    addedByName: params.displayName,
+    position: params.nextPosition,
+    isPlayed: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  return { track, queueItem };
+}
+
 export async function fetchRoomQueue(creds: RoomCredentials): Promise<QueueItem[]> {
   const scoped = getRoomScopedSupabase(creds.inviteToken, creds.hostToken);
   const { data, error } = await scoped
@@ -125,7 +204,9 @@ export async function fetchRoomQueue(creds: RoomCredentials): Promise<QueueItem[
         mimeType: row.tracks.mime_type,
         storagePath: row.tracks.storage_path,
         addedAt: row.tracks.created_at,
-        source: 'supabase',
+        source: String(row.tracks.storage_path || '').startsWith('youtube:')
+          ? ('youtube' as const)
+          : ('supabase' as const),
       },
     }));
 }

@@ -43,8 +43,12 @@ export function usePlaybackSync(params: UsePlaybackSyncParams) {
 
   const lastAppliedVersionRef = useRef<number>(0);
   const loadedTrackIdRef = useRef<string | null>(null);
+  const isYoutubeActiveRef = useRef<boolean>(false);
   const [lastDriftMs, setLastDriftMs] = useState<number>(0);
   const [syncStatusText, setSyncStatusText] = useState<string>('Idle');
+
+  const resolvedIsYoutube = (trackId: string) =>
+    isYoutubeActiveRef.current && loadedTrackIdRef.current === trackId;
 
   const applyRemoteState = useCallback(
     async (state: PlaybackState, forceSeek = false) => {
@@ -68,9 +72,20 @@ export function usePlaybackSync(params: UsePlaybackSyncParams) {
           return;
         }
         loadedTrackIdRef.current = state.currentTrackId;
+        isYoutubeActiveRef.current = resolved.track.source === 'youtube';
+        if (resolved.track.source === 'youtube') {
+          pause();
+          lastAppliedVersionRef.current = state.playbackVersion;
+          setSyncStatusText(state.isPlaying ? 'YouTube Synced' : 'YouTube Paused');
+          return;
+        }
         await loadSource(resolved.track, resolved.url, state.isPlaying, expectedPos);
         lastAppliedVersionRef.current = state.playbackVersion;
         setSyncStatusText(state.isPlaying ? 'Synced' : 'Paused by host');
+        return;
+      }
+
+      if (resolvedIsYoutube(state.currentTrackId)) {
         return;
       }
 
@@ -127,7 +142,12 @@ export function usePlaybackSync(params: UsePlaybackSyncParams) {
     if (!playbackState || isHost) return;
 
     const checkDrift = () => {
-      if (!playbackState.isPlaying || !playbackState.currentTrackId) return;
+      if (
+        !playbackState.isPlaying ||
+        !playbackState.currentTrackId ||
+        isYoutubeActiveRef.current
+      )
+        return;
       const expected = computeExpectedPosition(
         playbackState.playbackPosition,
         true,

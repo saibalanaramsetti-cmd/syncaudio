@@ -1,4 +1,5 @@
-import { ListMusic, Music, Play, Trash2, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { Link2, ListMusic, Music, Play, Trash2, Upload, Youtube } from 'lucide-react';
 import type { QueueItem } from '../../types';
 import { formatDuration } from '../../utils/audioMetadata';
 
@@ -8,6 +9,7 @@ interface QueuePanelProps {
   isHost: boolean;
   isUploading?: boolean;
   onUploadFile?: (file: File) => void;
+  onAddYoutubeUrl?: (url: string) => Promise<void> | void;
   onPlayItem?: (item: QueueItem) => void;
   onRemoveItem?: (itemId: string) => void;
 }
@@ -18,9 +20,25 @@ export function QueuePanel({
   isHost,
   isUploading = false,
   onUploadFile,
+  onAddYoutubeUrl,
   onPlayItem,
   onRemoveItem,
 }: QueuePanelProps) {
+  const [ytUrl, setYtUrl] = useState('');
+  const [addingYt, setAddingYt] = useState(false);
+
+  const handleYtSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onAddYoutubeUrl || !ytUrl.trim() || addingYt) return;
+    setAddingYt(true);
+    try {
+      await onAddYoutubeUrl(ytUrl.trim());
+      setYtUrl('');
+    } finally {
+      setAddingYt(false);
+    }
+  };
+
   return (
     <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,6 +66,30 @@ export function QueuePanel({
           </label>
         )}
       </div>
+
+      {/* Paste YouTube Video Link Section (directly below upload files section) */}
+      {onAddYoutubeUrl && (
+        <form onSubmit={(e) => void handleYtSubmit(e)} className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <Youtube className="w-4 h-4 text-red-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="url"
+              value={ytUrl}
+              onChange={(e) => setYtUrl(e.target.value)}
+              placeholder="Paste YouTube video link (youtube.com or youtu.be)..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-xs text-zinc-100"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={!ytUrl.trim() || addingYt}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600/85 hover:bg-red-500 disabled:opacity-40 text-xs font-semibold text-white transition shrink-0"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span>{addingYt ? 'Adding...' : 'Add YouTube'}</span>
+          </button>
+        </form>
+      )}
 
       {queue.length === 0 ? (
         <div className="py-10 text-center space-y-2 border border-dashed border-white/10 rounded-xl">

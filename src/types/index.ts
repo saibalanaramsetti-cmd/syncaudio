@@ -22,7 +22,7 @@ export interface TrackMetadata {
   fileSize?: number;
   mimeType?: string;
   addedAt: string;
-  source: 'local' | 'supabase' | 'lan';
+  source: 'local' | 'supabase' | 'lan' | 'youtube';
   /** For local tracks: whether audio blob is stored in IndexedDB */
   hasStoredBlob?: boolean;
   /** For Supabase tracks: storage path in private bucket */

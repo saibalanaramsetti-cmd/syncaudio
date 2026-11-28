@@ -17,6 +17,7 @@ import {
   sendChatMessage,
 } from '../services/rooms';
 import {
+  addYoutubeTrackToRoom,
   fetchRoomQueue,
   getSignedTrackUrl,
   removeQueueItem,
@@ -355,6 +356,28 @@ export function useRoom(
     [credentials, queue, participantId, displayName]
   );
 
+  const addYoutubeTrack = useCallback(
+    async (youtubeUrl: string) => {
+      if (!credentials) throw new Error('Not connected to an online room.');
+      const nextPos = queue.length > 0 ? Math.max(...queue.map((q) => q.position)) + 1 : 0;
+      const res = await addYoutubeTrackToRoom({
+        creds: credentials,
+        youtubeUrl,
+        participantId,
+        displayName: displayName || 'Guest',
+        nextPosition: nextPos,
+      });
+      setQueue((prev) => [...prev, res.queueItem]);
+      void channelRef.current?.send({
+        type: 'broadcast',
+        event: 'queue_changed',
+        payload: { trackId: res.track.id },
+      });
+      return res;
+    },
+    [credentials, queue, participantId, displayName]
+  );
+
   const deleteQueueTrack = useCallback(
     async (queueItemId: string) => {
       if (!credentials) return;
@@ -369,6 +392,10 @@ export function useRoom(
       if (!credentials) return null;
       const item = queue.find((q) => q.trackId === trackId);
       if (!item || !item.track.storagePath) return null;
+
+      if (item.track.source === 'youtube') {
+        return { track: item.track, url: item.track.storagePath };
+      }
 
       const cached = signedUrlCacheRef.current.get(trackId);
       if (cached && cached.expiresAt > Date.now() + 60_000) {
@@ -474,6 +501,7 @@ export function useRoom(
     joinRoom,
     leaveRoom,
     uploadTrack,
+    addYoutubeTrack,
     deleteQueueTrack,
     resolveTrackAndUrl,
     broadcastPlayback,

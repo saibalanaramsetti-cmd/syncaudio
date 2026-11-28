@@ -25,6 +25,7 @@ import { DisplayNameModal } from '../components/room/DisplayNameModal';
 import { MembersPanel } from '../components/room/MembersPanel';
 import { QueuePanel } from '../components/queue/QueuePanel';
 import { ChatPanel } from '../components/chat/ChatPanel';
+import { YouTubeSyncPlayer } from '../components/player/YouTubeSyncPlayer';
 
 export function OnlineRoom() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -142,6 +143,29 @@ export function OnlineRoom() {
       setIsUploading(false);
     }
   };
+
+  const handleAddYoutube = async (url: string) => {
+    try {
+      const { track } = await room.addYoutubeTrack(url);
+      pushToast({
+        type: 'success',
+        title: 'YouTube Track Added',
+        message: `"${track.title}" added to shared queue.`,
+      });
+    } catch (err) {
+      pushToast({
+        type: 'error',
+        title: 'Invalid YouTube Link',
+        message: err instanceof Error ? err.message : 'Could not add YouTube video.',
+      });
+    }
+  };
+
+  const activeQueueItem = room.queue.find(
+    (q) => q.trackId === room.playbackState?.currentTrackId
+  );
+  const activeYoutubeTrack =
+    activeQueueItem?.track.source === 'youtube' ? activeQueueItem.track : null;
 
   const handleHostPlayItem = async (trackId: string) => {
     if (!isHost) return;
@@ -454,12 +478,24 @@ export function OnlineRoom() {
           {/* Main Grid: Queue + Members + Chat */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
+              {activeYoutubeTrack && (
+                <YouTubeSyncPlayer
+                  track={activeYoutubeTrack}
+                  isHost={isHost}
+                  clockOffsetMs={room.clockOffsetMs}
+                  playbackState={room.playbackState}
+                  onHostBroadcast={room.broadcastPlayback}
+                  onHostTick={room.sendHostTick}
+                  onTrackEnded={() => void handleHostSkip(1)}
+                />
+              )}
               <QueuePanel
                 queue={room.queue}
                 currentTrackId={room.playbackState?.currentTrackId ?? null}
                 isHost={isHost}
                 isUploading={isUploading}
                 onUploadFile={(file) => void handleUpload(file)}
+                onAddYoutubeUrl={handleAddYoutube}
                 onPlayItem={(item) => void handleHostPlayItem(item.trackId)}
                 onRemoveItem={(id) => void room.deleteQueueTrack(id)}
               />

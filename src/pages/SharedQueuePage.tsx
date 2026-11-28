@@ -54,6 +54,20 @@ export function SharedQueuePage() {
               })
             );
         }}
+        onAddYoutubeUrl={(url) =>
+          room
+            .addYoutubeTrack(url)
+            .then(({ track }) =>
+              pushToast({ type: 'success', title: `Added "${track.title}"` })
+            )
+            .catch((err) =>
+              pushToast({
+                type: 'error',
+                title: 'Invalid YouTube Link',
+                message: err instanceof Error ? err.message : 'Error',
+              })
+            )
+        }
         onPlayItem={(item) =>
           void room.broadcastPlayback({
             currentTrackId: item.trackId,
