@@ -76,7 +76,7 @@ export function QueuePanel({
               type="url"
               value={ytUrl}
               onChange={(e) => setYtUrl(e.target.value)}
-              placeholder="Paste YouTube video link (youtube.com or youtu.be)..."
+              placeholder="Paste YouTube video or playlist link..."
               className="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-xs text-zinc-100"
             />
           </div>

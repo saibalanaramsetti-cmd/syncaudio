@@ -1,7 +1,7 @@
 import type { QueueItem, RoomCredentials, TrackMetadata } from '../types';
 import { extractTrackMetadata, validateAudioFile } from '../utils/audioMetadata';
 import { safeRandomUUID } from '../utils/roomCode';
-import { extractYouTubeVideoId, fetchYouTubeMetadata } from '../utils/youtube';
+import { fetchYouTubeMetadata, parseYouTubeInput } from '../utils/youtube';
 import { getRoomScopedSupabase } from './supabase';
 
 const AUDIO_BUCKET = 'room-audio';
@@ -101,14 +101,17 @@ export async function addYoutubeTrackToRoom(params: {
   displayName: string;
   nextPosition: number;
 }): Promise<{ track: TrackMetadata; queueItem: QueueItem }> {
-  const videoId = extractYouTubeVideoId(params.youtubeUrl);
-  if (!videoId) {
-    throw new Error('Invalid YouTube URL. Paste a valid youtube.com or youtu.be link.');
+  const parsed = parseYouTubeInput(params.youtubeUrl);
+  if (!parsed) {
+    throw new Error(
+      'Invalid YouTube URL. Paste a valid YouTube video or playlist link.'
+    );
   }
 
-  const ytMeta = await fetchYouTubeMetadata(videoId);
+  const ytMeta = await fetchYouTubeMetadata(parsed.kind, parsed.id);
   const trackId = safeRandomUUID();
-  const storagePath = `youtube:${videoId}`;
+  const storagePath =
+    parsed.kind === 'playlist' ? `youtube-playlist:${parsed.id}` : `youtube:${parsed.id}`;
   const scoped = getRoomScopedSupabase(params.creds.inviteToken, params.creds.hostToken);
 
   const { error: trackError } = await scoped.from('tracks').insert({
@@ -204,9 +207,11 @@ export async function fetchRoomQueue(creds: RoomCredentials): Promise<QueueItem[
         mimeType: row.tracks.mime_type,
         storagePath: row.tracks.storage_path,
         addedAt: row.tracks.created_at,
-        source: String(row.tracks.storage_path || '').startsWith('youtube:')
-          ? ('youtube' as const)
-          : ('supabase' as const),
+        source:
+          String(row.tracks.storage_path || '').startsWith('youtube:') ||
+          String(row.tracks.storage_path || '').startsWith('youtube-playlist:')
+            ? ('youtube' as const)
+            : ('supabase' as const),
       },
     }));
 }

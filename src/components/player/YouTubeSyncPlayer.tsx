@@ -20,7 +20,7 @@ declare global {
       Player: new (
         el: HTMLElement | string,
         opts: {
-          videoId: string;
+          videoId?: string;
           playerVars?: Record<string, number | string>;
           events?: {
             onReady?: () => void;
@@ -83,7 +83,9 @@ export function YouTubeSyncPlayer({
   const [ready, setReady] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
 
-  const videoId = (track.storagePath || '').replace(/^youtube:/, '');
+  const rawPath = track.storagePath || '';
+  const isPlaylist = rawPath.startsWith('youtube-playlist:');
+  const targetId = rawPath.replace(/^youtube-playlist:/, '').replace(/^youtube:/, '');
 
   const playbackStateRef = useRef(playbackState);
   playbackStateRef.current = playbackState;
@@ -92,9 +94,9 @@ export function YouTubeSyncPlayer({
   const onTrackEndedRef = useRef(onTrackEnded);
   onTrackEndedRef.current = onTrackEnded;
 
-  // Initialize YouTube IFrame Player for the current videoId
+  // Initialize YouTube IFrame Player for the current video or playlist
   useEffect(() => {
-    if (!videoId) return;
+    if (!targetId) return;
     let cancelled = false;
     setReady(false);
 
@@ -104,15 +106,21 @@ export function YouTubeSyncPlayer({
       const target = document.createElement('div');
       containerRef.current.appendChild(target);
 
+      const playerVars: Record<string, number | string> = {
+        autoplay: 1,
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+        controls: isHost ? 1 : 0,
+      };
+      if (isPlaylist) {
+        playerVars.listType = 'playlist';
+        playerVars.list = targetId;
+      }
+
       playerRef.current = new window.YT.Player(target, {
-        videoId,
-        playerVars: {
-          autoplay: 1,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          controls: isHost ? 1 : 0,
-        },
+        ...(isPlaylist ? {} : { videoId: targetId }),
+        playerVars,
         events: {
           onReady: () => {
             if (cancelled) return;
@@ -159,7 +167,7 @@ export function YouTubeSyncPlayer({
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [videoId, isHost, track.id, clockOffsetMs]);
+  }, [targetId, isPlaylist, isHost, track.id, clockOffsetMs]);
 
   // Host 1s tick while YouTube is playing
   useEffect(() => {
