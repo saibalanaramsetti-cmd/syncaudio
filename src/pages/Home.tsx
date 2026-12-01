@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Download,
+  Instagram,
   ListMusic,
   LockOpen,
+  MessageCircle,
+  Phone,
   Radio,
   ShieldCheck,
   Users,
@@ -139,6 +142,48 @@ export function Home() {
           Privacy &amp; Settings
         </Link>
       </section>
+
+      {/* Creator Contact Footer */}
+      <footer className="glass-card rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-xs text-zinc-400">
+          Built by <span className="font-semibold text-zinc-200">Sai Bala</span> • Connect with me
+        </div>
+        <div className="flex items-center gap-3">
+          <a
+            href="tel:+919182869779"
+            title="Call +91 9182869779"
+            aria-label="Call +91 9182869779"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-violet-600/25 border border-white/10 hover:border-violet-400/40 text-xs font-medium text-zinc-200 transition"
+          >
+            <Phone className="w-4 h-4 text-violet-400" />
+            <span>9182869779</span>
+          </a>
+
+          <a
+            href="https://wa.me/919182869779"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="WhatsApp"
+            aria-label="WhatsApp"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-emerald-600/25 border border-white/10 hover:border-emerald-400/40 text-xs font-medium text-zinc-200 transition"
+          >
+            <MessageCircle className="w-4 h-4 text-emerald-400" />
+            <span>WhatsApp</span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/sai_bala_n/?hl=en"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Instagram"
+            aria-label="Instagram"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-pink-600/25 border border-white/10 hover:border-pink-400/40 text-xs font-medium text-zinc-200 transition"
+          >
+            <Instagram className="w-4 h-4 text-pink-400" />
+            <span>Instagram</span>
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
