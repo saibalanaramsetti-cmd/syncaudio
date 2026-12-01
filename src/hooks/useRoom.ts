@@ -48,6 +48,8 @@ export function useRoom(
   const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
   const [isConnecting, setIsConnecting] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
+  const playbackStateRef = useRef<PlaybackState | null>(null);
+  playbackStateRef.current = playbackState;
   const channelRef = useRef<ReturnType<ReturnType<typeof getRoomScopedSupabase>['channel']> | null>(
     null
   );
@@ -101,6 +103,17 @@ export function useRoom(
         const state = payload as PlaybackState | undefined;
         if (state && state.roomId === credentials.roomId) {
           setPlaybackState(state);
+        }
+      })
+      .on('broadcast', { event: 'request_state' }, () => {
+        if (!credentials.isHost) return;
+        const current = playbackStateRef.current;
+        if (current) {
+          void channel.send({
+            type: 'broadcast',
+            event: 'playback',
+            payload: current,
+          });
         }
       })
       .on('broadcast', { event: 'sync_ping' }, ({ payload }) => {
@@ -232,6 +245,11 @@ export function useRoom(
       )
       .subscribe((status) => {
         if (status === 'SUBSCRIBED' && !credentials.isHost) {
+          void channel.send({
+            type: 'broadcast',
+            event: 'request_state',
+            payload: { senderId: participantId },
+          });
           bestPingRttRef.current = Infinity;
           for (let i = 0; i < 4; i++) {
             window.setTimeout(() => {

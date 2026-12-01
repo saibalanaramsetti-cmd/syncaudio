@@ -190,9 +190,12 @@ export function usePlaybackSync(params: UsePlaybackSyncParams) {
 
   const resyncNow = useCallback(() => {
     if (playbackState) {
+      if (playbackState.isPlaying && !isYoutubeActiveRef.current) {
+        void play();
+      }
       void applyRemoteState(playbackState, true);
     }
-  }, [playbackState, applyRemoteState]);
+  }, [playbackState, applyRemoteState, play]);
 
   return {
     lastDriftMs,

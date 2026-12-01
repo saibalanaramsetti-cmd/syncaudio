@@ -89,6 +89,8 @@ export function YouTubeSyncPlayer({
 
   const playbackStateRef = useRef(playbackState);
   playbackStateRef.current = playbackState;
+  const clockOffsetRef = useRef(clockOffsetMs);
+  clockOffsetRef.current = clockOffsetMs;
   const onHostBroadcastRef = useRef(onHostBroadcast);
   onHostBroadcastRef.current = onHostBroadcast;
   const onTrackEndedRef = useRef(onTrackEnded);
@@ -131,10 +133,23 @@ export function YouTubeSyncPlayer({
                 st.playbackPosition,
                 true,
                 st.serverTimestamp,
-                clockOffsetMs
+                clockOffsetRef.current
               );
               playerRef.current?.seekTo(exp, true);
-              playerRef.current?.playVideo();
+              if (!isHost) {
+                // Start muted on mobile listeners if needed so playback starts immediately, then offer Unmute
+                playerRef.current?.playVideo();
+                window.setTimeout(() => {
+                  const state = playerRef.current?.getPlayerState();
+                  if (state !== 1 && state !== 3) {
+                    playerRef.current?.mute();
+                    playerRef.current?.playVideo();
+                    setNeedsTap(true);
+                  }
+                }, 500);
+              } else {
+                playerRef.current?.playVideo();
+              }
             }
           },
           onStateChange: (ev) => {
@@ -167,7 +182,7 @@ export function YouTubeSyncPlayer({
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [targetId, isPlaylist, isHost, track.id, clockOffsetMs]);
+  }, [targetId, isPlaylist, isHost, track.id]);
 
   // Host 1s tick while YouTube is playing
   useEffect(() => {
@@ -203,11 +218,13 @@ export function YouTubeSyncPlayer({
     }
 
     const ytState = p.getPlayerState();
-    if (playbackState.isPlaying && ytState !== YTState.PLAYING) {
+    if (playbackState.isPlaying && ytState !== YTState.PLAYING && ytState !== 3) {
       p.playVideo();
-      // If browser blocks unmuted autoplay, show tap-to-unmute button
       window.setTimeout(() => {
-        if (playerRef.current?.getPlayerState() !== YTState.PLAYING) {
+        const s = playerRef.current?.getPlayerState();
+        if (s !== YTState.PLAYING && s !== 3) {
+          playerRef.current?.mute();
+          playerRef.current?.playVideo();
           setNeedsTap(true);
         } else {
           setNeedsTap(false);
