@@ -40,18 +40,20 @@ export function QueuePanel({
   };
 
   return (
-    <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+    <div className="surface-card rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ListMusic className="w-4 h-4 text-violet-400" />
-          <h3 className="font-semibold text-sm sm:text-base">Shared Queue</h3>
-          <span className="text-xs text-zinc-400">({queue.length})</span>
+          <ListMusic className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+          <h3 className="font-medium text-sm text-[#ededed]">Shared queue</h3>
+          <span className="text-xs font-mono text-[#85858b] tabular-nums">
+            {queue.length}
+          </span>
         </div>
 
         {onUploadFile && (
-          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white cursor-pointer transition">
-            <Upload className="w-3.5 h-3.5" />
-            <span>{isUploading ? 'Uploading audio...' : 'Add Audio Track'}</span>
+          <label className="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] cursor-pointer transition-colors duration-150">
+            <Upload className="w-4 h-4" strokeWidth={1.5} />
+            <span>{isUploading ? 'Uploading audio' : 'Add audio track'}</span>
             <input
               type="file"
               accept="audio/*"
@@ -71,52 +73,55 @@ export function QueuePanel({
       {onAddYoutubeUrl && (
         <form onSubmit={(e) => void handleYtSubmit(e)} className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
-            <Youtube className="w-4 h-4 text-red-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Youtube
+              className="w-4 h-4 text-[#85858b] absolute left-3 top-1/2 -translate-y-1/2"
+              strokeWidth={1.5}
+            />
             <input
               type="url"
               value={ytUrl}
               onChange={(e) => setYtUrl(e.target.value)}
-              placeholder="Paste YouTube video or playlist link..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-xs text-zinc-100"
+              placeholder="YouTube video or playlist link"
+              className="w-full h-9 pl-9 pr-3 rounded-lg bg-[#232325] border border-[#ededed]/8 focus:border-[#ededed]/30 focus:outline-none text-xs text-[#ededed] placeholder:text-[#85858b]"
             />
           </div>
           <button
             type="submit"
             disabled={!ytUrl.trim() || addingYt}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600/85 hover:bg-red-500 disabled:opacity-40 text-xs font-semibold text-white transition shrink-0"
+            className="h-9 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 disabled:opacity-40 text-xs font-medium text-[#ededed] transition-colors duration-150 shrink-0"
           >
-            <Link2 className="w-3.5 h-3.5" />
-            <span>{addingYt ? 'Adding...' : 'Add YouTube'}</span>
+            <Link2 className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+            <span>{addingYt ? 'Adding' : 'Add YouTube'}</span>
           </button>
         </form>
       )}
 
       {queue.length === 0 ? (
-        <div className="py-10 text-center space-y-2 border border-dashed border-white/10 rounded-xl">
-          <Music className="w-8 h-8 text-zinc-500 mx-auto" />
-          <p className="text-sm font-medium text-zinc-300">Queue is empty</p>
-          <p className="text-xs text-zinc-500">
-            Upload an audio file (MP3, M4A, WAV, OGG, FLAC — up to 25 MB) to start listening together.
+        <div className="py-10 text-center space-y-2 border border-dashed border-[#ededed]/10 rounded-xl">
+          <Music className="w-6 h-6 text-[#85858b] mx-auto" strokeWidth={1.5} />
+          <p className="text-sm font-medium text-[#ededed]">Queue is empty</p>
+          <p className="text-xs text-[#85858b]">
+            Upload an audio file up to 25 MB or paste a YouTube link above.
           </p>
         </div>
       ) : (
-        <ul className="space-y-2 max-h-96 overflow-y-auto pr-1">
+        <ul className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
           {queue.map((item, idx) => {
             const isCurrent = item.trackId === currentTrackId;
             return (
               <li
                 key={item.id}
-                className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border transition ${
+                className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-colors duration-150 ${
                   isCurrent
-                    ? 'bg-violet-600/15 border-violet-500/40'
-                    : 'bg-white/4 border-white/6 hover:bg-white/7'
+                    ? 'bg-[#232325] border-[#e5a04d]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    : 'bg-[#141415]/60 border-[#ededed]/6 hover:bg-[#232325]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-xs text-zinc-500 w-5 text-center tabular-nums">
+                  <span className="text-xs font-mono text-[#85858b] w-5 text-center tabular-nums">
                     {idx + 1}
                   </span>
-                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-zinc-900 shrink-0 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-md overflow-hidden bg-[#232325] shrink-0 flex items-center justify-center">
                     {item.track.artworkUrl ? (
                       <img
                         src={item.track.artworkUrl}
@@ -124,39 +129,39 @@ export function QueuePanel({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <Music className="w-4 h-4 text-violet-400" />
+                      <Music className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-zinc-100 truncate">
+                    <div className="text-sm font-medium text-[#ededed] truncate">
                       {item.track.title}
                     </div>
-                    <div className="text-xs text-zinc-400 truncate">
-                      {item.track.artist} • Added by {item.addedByName}
+                    <div className="text-xs text-[#85858b] truncate">
+                      {item.track.artist} · {item.addedByName}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs text-zinc-400 tabular-nums hidden sm:inline">
+                  <span className="text-xs font-mono text-[#85858b] tabular-nums hidden sm:inline">
                     {formatDuration(item.track.duration)}
                   </span>
                   {isHost && onPlayItem && (
                     <button
                       onClick={() => onPlayItem(item)}
-                      className="p-2 rounded-lg bg-violet-600/20 hover:bg-violet-600 text-violet-300 hover:text-white transition"
+                      className="h-8 w-8 rounded-lg bg-[#232325] hover:bg-[#ededed] text-[#ededed] hover:text-[#141415] border border-[#ededed]/8 flex items-center justify-center transition-colors duration-150"
                       title="Play this track for everyone"
                     >
-                      <Play className="w-3.5 h-3.5" />
+                      <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                   {isHost && onRemoveItem && (
                     <button
                       onClick={() => onRemoveItem(item.id)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 transition"
+                      className="h-8 w-8 rounded-lg bg-[#232325] hover:bg-[#e5484d]/15 text-[#85858b] hover:text-[#e5484d] border border-[#ededed]/8 flex items-center justify-center transition-colors duration-150"
                       title="Remove from queue"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>

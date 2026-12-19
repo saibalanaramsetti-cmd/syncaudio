@@ -39,7 +39,7 @@ export function OnlineRoom() {
     pushToast,
   } = useSyncTune();
 
-  const [roomNameInput, setRoomNameInput] = useState('Friday Chill Session');
+  const [roomNameInput, setRoomNameInput] = useState('Weekend session');
   const [joinCodeInput, setJoinCodeInput] = useState(() =>
     normalizeRoomCode(searchParams.get('code') || '')
   );
@@ -51,7 +51,6 @@ export function OnlineRoom() {
 
   const isHost = Boolean(room.credentials?.isHost);
 
-  // Auto-open display name prompt if arriving via invite link without a display name
   useEffect(() => {
     const code = searchParams.get('code');
     if (code && !room.credentials) {
@@ -64,16 +63,16 @@ export function OnlineRoom() {
 
   const executeCreate = async (chosenName: string) => {
     try {
-      await room.createRoom(roomNameInput || 'SyncTune Room', chosenName);
+      await room.createRoom(roomNameInput || 'SyncTune room', chosenName);
       pushToast({
         type: 'success',
-        title: 'Online Room Created',
-        message: 'Share the 6-character code or invitation link with friends.',
+        title: 'Online room created',
+        message: 'Share the 6-character code or QR code with friends.',
       });
     } catch (err) {
       pushToast({
         type: 'error',
-        title: 'Could Not Create Room',
+        title: 'Could not create room',
         message: err instanceof Error ? err.message : 'Unknown error',
       });
     }
@@ -86,13 +85,13 @@ export function OnlineRoom() {
       setSearchParams({});
       pushToast({
         type: 'success',
-        title: 'Joined Room',
+        title: 'Joined room',
         message: `Connected to room ${joinCodeInput.toUpperCase()}.`,
       });
     } catch (err) {
       pushToast({
         type: 'error',
-        title: 'Could Not Join Room',
+        title: 'Could not join room',
         message: err instanceof Error ? err.message : 'Check the 6-character room code.',
       });
     }
@@ -112,7 +111,7 @@ export function OnlineRoom() {
     if (joinCodeInput.length < 6) {
       pushToast({
         type: 'warning',
-        title: 'Enter 6-Character Code',
+        title: 'Enter 6-character code',
         message: 'Type the 6-character room code shared by the host.',
       });
       return;
@@ -130,13 +129,13 @@ export function OnlineRoom() {
       const { track } = await room.uploadTrack(file);
       pushToast({
         type: 'success',
-        title: 'Track Uploaded',
+        title: 'Track uploaded',
         message: `"${track.title}" added to shared queue.`,
       });
     } catch (err) {
       pushToast({
         type: 'error',
-        title: 'Upload Failed',
+        title: 'Upload failed',
         message: err instanceof Error ? err.message : 'Upload rejected.',
       });
     } finally {
@@ -149,13 +148,13 @@ export function OnlineRoom() {
       const { track } = await room.addYoutubeTrack(url);
       pushToast({
         type: 'success',
-        title: 'YouTube Track Added',
+        title: 'YouTube track added',
         message: `"${track.title}" added to shared queue.`,
       });
     } catch (err) {
       pushToast({
         type: 'error',
-        title: 'Invalid YouTube Link',
+        title: 'Invalid YouTube link',
         message: err instanceof Error ? err.message : 'Could not add YouTube video.',
       });
     }
@@ -183,9 +182,7 @@ export function OnlineRoom() {
       (q) => q.trackId === room.playbackState?.currentTrackId
     );
     const nextIdx =
-      idx === -1
-        ? 0
-        : (idx + dir + room.queue.length) % room.queue.length;
+      idx === -1 ? 0 : (idx + dir + room.queue.length) % room.queue.length;
     const target = room.queue[nextIdx];
     if (target) {
       await handleHostPlayItem(target.trackId);
@@ -200,7 +197,7 @@ export function OnlineRoom() {
     setTimeout(() => setCopiedInvite(false), 2000);
     pushToast({
       type: 'success',
-      title: 'Invite Link Copied',
+      title: 'Invite link copied',
       message: 'Friends can open this link to join without an account.',
     });
   };
@@ -212,7 +209,7 @@ export function OnlineRoom() {
       const dataUrl = await QRCode.toDataURL(url, {
         width: 240,
         margin: 2,
-        color: { dark: '#09090d', light: '#ffffff' },
+        color: { dark: '#141415', light: '#ffffff' },
       });
       setQrDataUrl(dataUrl);
       setShowQrModal(true);
@@ -223,12 +220,12 @@ export function OnlineRoom() {
 
   if (connectionStatus === 'offline') {
     return (
-      <div className="glass-card rounded-2xl p-8 text-center space-y-3 max-w-xl mx-auto mt-6">
-        <WifiOff className="w-10 h-10 text-amber-400 mx-auto" />
-        <h2 className="text-xl font-bold">You Are Currently Offline</h2>
-        <p className="text-sm text-zinc-400">
-          Online Group Listening requires an internet connection to sync with Supabase
-          Realtime. Use Offline Music or Hotspot Group Listening while offline.
+      <div className="surface-card rounded-2xl p-8 text-center space-y-3 max-w-xl mx-auto mt-6">
+        <WifiOff className="w-8 h-8 text-[#85858b] mx-auto" strokeWidth={1.5} />
+        <h2 className="text-lg font-medium text-[#ededed]">You are currently offline</h2>
+        <p className="text-sm text-[#a1a1a6]">
+          Online room listening requires an internet connection to sync playback across
+          devices.
         </p>
       </div>
     );
@@ -236,47 +233,46 @@ export function OnlineRoom() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
-            <Radio className="w-6 h-6 text-violet-400" />
-            <span>Online Group Listening</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-            Real-time synchronized rooms powered by Supabase Realtime &amp; private signed storage.
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededed] flex items-center gap-2.5">
+          <Radio className="w-5 h-5 text-[#85858b]" strokeWidth={1.5} />
+          <span>Online room</span>
+        </h1>
+        <p className="text-sm text-[#a1a1a6] mt-1">
+          Synchronized playback, shared queue, and room chat
+        </p>
       </div>
 
       {!isSupabaseConfigured && (
-        <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex gap-3 text-xs text-amber-200">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+        <div className="surface-card rounded-2xl p-4 flex gap-3 text-xs text-[#e5a04d]">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
-            <div className="font-semibold">Supabase Credentials Not Configured</div>
-            <p className="mt-1 text-amber-200/80">
+            <div className="font-medium">Supabase credentials not configured</div>
+            <p className="mt-1 text-[#a1a1a6]">
               Copy <code>.env.example</code> to <code>.env</code>, set{' '}
               <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>, and
-              run the SQL migrations in <code>supabase/migrations/</code> to enable online rooms.
+              run the SQL migrations in <code>supabase/migrations/</code>.
             </p>
           </div>
         </div>
       )}
 
       {!room.credentials ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Create Room */}
           <form
             onSubmit={handleCreateClick}
-            className="glass-card rounded-2xl p-6 space-y-4"
+            className="surface-card rounded-2xl p-6 space-y-4"
           >
-            <h2 className="text-lg font-bold">Create Online Room</h2>
-            <p className="text-xs text-zinc-400">
-              Host a private listening session. Only people with your 6-character code and
-              invitation token can join.
-            </p>
+            <div className="space-y-1">
+              <h2 className="text-base font-medium text-[#ededed]">Create online room</h2>
+              <p className="text-xs text-[#a1a1a6]">
+                Host a private session with a 6-character code and QR invite.
+              </p>
+            </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Room Name
+              <label className="block text-xs font-medium text-[#a1a1a6] mb-1.5">
+                Room name
               </label>
               <input
                 type="text"
@@ -284,30 +280,32 @@ export function OnlineRoom() {
                 onChange={(e) => setRoomNameInput(e.target.value)}
                 maxLength={80}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-sm"
+                className="w-full h-10 px-3.5 rounded-lg bg-[#232325] border border-[#ededed]/8 focus:border-[#ededed]/30 focus:outline-none text-sm text-[#ededed]"
               />
             </div>
             <button
               type="submit"
               disabled={!isSupabaseConfigured || room.isConnecting}
-              className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-sm font-semibold text-white transition"
+              className="w-full h-10 rounded-lg bg-[#ededed] hover:bg-white disabled:opacity-40 text-xs font-medium text-[#141415] transition-colors duration-150"
             >
-              {room.isConnecting ? 'Creating Room...' : 'Create Room'}
+              {room.isConnecting ? 'Creating room' : 'Create room'}
             </button>
           </form>
 
           {/* Join Room */}
           <form
             onSubmit={handleJoinClick}
-            className="glass-card rounded-2xl p-6 space-y-4"
+            className="surface-card rounded-2xl p-6 space-y-4"
           >
-            <h2 className="text-lg font-bold">Join Online Room</h2>
-            <p className="text-xs text-zinc-400">
-              Enter the 6-character room code shared by your friend (or open their invite link).
-            </p>
+            <div className="space-y-1">
+              <h2 className="text-base font-medium text-[#ededed]">Join online room</h2>
+              <p className="text-xs text-[#a1a1a6]">
+                Enter the 6-character room code shared by the host.
+              </p>
+            </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                6-Character Room Code
+              <label className="block text-xs font-medium text-[#a1a1a6] mb-1.5">
+                6-character room code
               </label>
               <input
                 type="text"
@@ -316,79 +314,84 @@ export function OnlineRoom() {
                 placeholder="ABC234"
                 maxLength={6}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-sm font-mono uppercase tracking-widest"
+                className="w-full h-10 px-3.5 rounded-lg bg-[#232325] border border-[#ededed]/8 focus:border-[#ededed]/30 focus:outline-none text-sm font-mono uppercase tracking-widest text-[#ededed]"
               />
             </div>
             <button
               type="submit"
               disabled={!isSupabaseConfigured || room.isConnecting}
-              className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 disabled:opacity-40 text-sm font-semibold text-white transition"
+              className="w-full h-10 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 disabled:opacity-40 text-xs font-medium text-[#ededed] transition-colors duration-150"
             >
-              {room.isConnecting ? 'Joining Room...' : 'Join Room'}
+              {room.isConnecting ? 'Joining room' : 'Join room'}
             </button>
           </form>
         </div>
       ) : (
         <div className="space-y-6">
           {/* Active Room Header */}
-          <div className="glass-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="surface-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-bold text-white">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" />
+                <h2 className="text-lg font-medium text-[#ededed]">
                   {room.credentials.roomName}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-500/30 font-mono text-xs font-bold text-violet-200">
+                <span className="font-mono text-xs font-medium text-[#e5a04d] tabular-nums">
                   {room.credentials.code}
                 </span>
                 {isHost && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-300">
-                    <Crown className="w-3 h-3" />
-                    Host Controls Active
+                  <span className="inline-flex items-center gap-1 text-xs font-mono text-[#a1a1a6]">
+                    <Crown className="w-3.5 h-3.5 text-[#e5a04d]" strokeWidth={1.5} />
+                    <span>Host</span>
                   </span>
                 )}
               </div>
-              <div className="text-xs text-zinc-400 flex flex-wrap items-center gap-3">
-                <span>Sync: {sync.syncStatusText}</span>
-                <span>•</span>
-                <span>Drift: {sync.lastDriftMs} ms (auto-unison ±40 ms)</span>
+              <div className="text-xs font-mono text-[#85858b] flex flex-wrap items-center gap-3 tabular-nums">
+                <span>{sync.syncStatusText}</span>
+                <span>·</span>
+                <span>Drift {sync.lastDriftMs} ms</span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => void handleCopyInvite()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition"
+                className="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] transition-colors duration-150"
               >
-                {copiedInvite ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                <span>{copiedInvite ? 'Copied Link' : 'Copy Invite Link'}</span>
+                {copiedInvite ? (
+                  <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
+                <span>{copiedInvite ? 'Copied' : 'Copy invite'}</span>
               </button>
 
               <button
                 onClick={() => {
                   void navigator.clipboard.writeText(room.credentials?.code || '');
-                  pushToast({ type: 'info', title: 'Room Code Copied' });
+                  pushToast({ type: 'info', title: 'Room code copied' });
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/12 text-xs font-medium text-zinc-200 transition"
+                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] transition-colors duration-150"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 text-[#85858b]" strokeWidth={1.5} />
                 <span>Code</span>
               </button>
 
               <button
                 onClick={() => void handleOpenQr()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/12 text-xs font-medium text-zinc-200 transition"
+                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] transition-colors duration-150"
                 title="Show QR Code for friends to scan"
               >
-                <QrCode className="w-3.5 h-3.5 text-violet-300" />
-                <span>QR Code</span>
+                <QrCode className="w-3.5 h-3.5 text-[#85858b]" strokeWidth={1.5} />
+                <span>QR code</span>
               </button>
 
               <button
                 onClick={sync.resyncNow}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/12 text-xs font-medium text-zinc-200 transition"
+                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] transition-colors duration-150"
                 title="Force re-sync with host clock"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-3.5 h-3.5 text-[#85858b]" strokeWidth={1.5} />
                 <span>Resync</span>
               </button>
 
@@ -397,45 +400,44 @@ export function OnlineRoom() {
                   audio.clearAudio();
                   void room.leaveRoom();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-medium text-red-300 transition"
+                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#232325] hover:bg-[#e5484d]/15 border border-[#ededed]/8 hover:border-[#e5484d]/30 text-xs font-medium text-[#e5484d] transition-colors duration-150"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>{isHost ? 'End Room' : 'Leave'}</span>
+                <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>{isHost ? 'End room' : 'Leave'}</span>
               </button>
             </div>
           </div>
 
           {/* Mobile / Browser Autoplay Unlock Banner for Listeners */}
-          {!isHost && room.playbackState?.isPlaying && !audio.isPlaying && (
-            <div className="rounded-2xl bg-violet-600/25 border border-violet-400/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs sm:text-sm text-violet-100">
-                <strong>Host is playing music!</strong> Tap the button to allow audio
-                playback on your device and sync with the room.
+          {!isHost && room.playbackState?.isPlaying && !audio.isPlaying && !activeYoutubeTrack && (
+            <div className="surface-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#e5a04d]/30">
+              <div className="text-xs sm:text-sm text-[#ededed]">
+                Host is playing audio. Tap to enable playback and sync on this device.
               </div>
               <button
                 onClick={sync.resyncNow}
-                className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white shadow-lg shadow-violet-600/30 shrink-0"
+                className="h-9 px-4 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] shrink-0 transition-colors duration-150"
               >
-                Tap to Enable &amp; Sync Audio
+                Enable &amp; sync audio
               </button>
             </div>
           )}
 
           {/* Host Playback Transport Bar */}
           {isHost && (
-            <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs text-zinc-300">
-                <span className="font-semibold text-violet-300">Host Transport:</span>{' '}
-                Play, pause, seek, or skip to broadcast state to all room participants.
+            <div className="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs text-[#a1a1a6]">
+                <span className="font-medium text-[#ededed]">Host transport:</span> Play,
+                pause, seek, or skip to broadcast state to all listeners.
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => void handleHostSkip(-1)}
                   disabled={room.queue.length === 0}
-                  className="p-2 rounded-xl bg-white/8 hover:bg-white/15 disabled:opacity-40"
-                  title="Previous Track"
+                  className="h-9 w-9 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 disabled:opacity-40 flex items-center justify-center transition-colors duration-150"
+                  title="Previous track"
                 >
-                  <SkipBack className="w-4 h-4" />
+                  <SkipBack className="w-4 h-4 text-[#ededed]" strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={() =>
@@ -449,35 +451,35 @@ export function OnlineRoom() {
                     })
                   }
                   disabled={room.queue.length === 0}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-xs font-semibold text-white"
+                  className="h-9 px-4 inline-flex items-center gap-1.5 rounded-lg bg-[#ededed] hover:bg-white disabled:opacity-40 text-xs font-medium text-[#141415] transition-colors duration-150"
                 >
                   {audio.isPlaying ? (
                     <>
-                      <Pause className="w-4 h-4" />
-                      <span>Pause Room</span>
+                      <Pause className="w-4 h-4" strokeWidth={1.5} />
+                      <span>Pause room</span>
                     </>
                   ) : (
                     <>
-                      <Play className="w-4 h-4" />
-                      <span>Play Room</span>
+                      <Play className="w-4 h-4" strokeWidth={1.5} />
+                      <span>Play room</span>
                     </>
                   )}
                 </button>
                 <button
                   onClick={() => void handleHostSkip(1)}
                   disabled={room.queue.length === 0}
-                  className="p-2 rounded-xl bg-white/8 hover:bg-white/15 disabled:opacity-40"
-                  title="Next Track"
+                  className="h-9 w-9 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 disabled:opacity-40 flex items-center justify-center transition-colors duration-150"
+                  title="Next track"
                 >
-                  <SkipForward className="w-4 h-4" />
+                  <SkipForward className="w-4 h-4 text-[#ededed]" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
           )}
 
           {/* Main Grid: Queue + Members + Chat */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 space-y-5">
               {activeYoutubeTrack && (
                 <YouTubeSyncPlayer
                   track={activeYoutubeTrack}
@@ -501,7 +503,7 @@ export function OnlineRoom() {
               />
             </div>
 
-            <div className="space-y-6">
+            <div className="lg:col-span-4 space-y-5">
               <MembersPanel
                 members={room.members}
                 currentParticipantId={identity.participantId}
@@ -519,7 +521,7 @@ export function OnlineRoom() {
       <DisplayNameModal
         isOpen={pendingAction !== null}
         initialName={identity.displayName}
-        actionLabel={pendingAction === 'create' ? 'Create Room' : 'Join Room'}
+        actionLabel={pendingAction === 'create' ? 'Create room' : 'Join room'}
         onClose={() => setPendingAction(null)}
         onConfirm={(name) => {
           setDisplayName(name);
@@ -537,22 +539,22 @@ export function OnlineRoom() {
           onClick={() => setShowQrModal(false)}
         >
           <div
-            className="glass-card rounded-2xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl"
+            className="surface-card rounded-2xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Scan to Join Room</h3>
+              <h3 className="text-base font-medium text-[#ededed]">Scan to join room</h3>
               <button
                 onClick={() => setShowQrModal(false)}
-                className="text-zinc-400 hover:text-zinc-200 p-1"
+                className="text-[#85858b] hover:text-[#ededed] p-1 transition-colors duration-150"
                 aria-label="Close QR modal"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
             {qrDataUrl && (
-              <div className="bg-white p-3 rounded-2xl inline-block mx-auto shadow-lg">
+              <div className="bg-white p-3 rounded-xl inline-block mx-auto">
                 <img
                   src={qrDataUrl}
                   alt={`QR Code for room ${room.credentials.code}`}
@@ -562,8 +564,8 @@ export function OnlineRoom() {
             )}
 
             <div className="space-y-1">
-              <div className="text-xs text-zinc-400">Or enter 6-character code:</div>
-              <div className="font-mono text-2xl font-extrabold tracking-widest text-violet-300">
+              <div className="text-xs text-[#85858b]">6-character code</div>
+              <div className="font-mono text-2xl font-medium tracking-widest text-[#e5a04d] tabular-nums">
                 {room.credentials.code}
               </div>
             </div>

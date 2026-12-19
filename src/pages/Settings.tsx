@@ -26,22 +26,22 @@ export function Settings() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
-          <SettingsIcon className="w-6 h-6 text-violet-400" />
-          <span>Settings &amp; Privacy</span>
+        <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededed] flex items-center gap-2.5">
+          <SettingsIcon className="w-5 h-5 text-[#85858b]" strokeWidth={1.5} />
+          <span>Settings &amp; privacy</span>
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-          Manage your temporary login-free identity and browser session data.
+        <p className="text-sm text-[#a1a1a6] mt-1">
+          Manage your temporary display name and browser session data
         </p>
       </div>
 
       {/* Display Name & Temporary ID */}
-      <form onSubmit={handleSaveName} className="glass-card rounded-2xl p-6 space-y-4">
-        <div className="flex items-center gap-2 font-semibold text-base">
-          <User className="w-4 h-4 text-violet-400" />
-          <span>Temporary Display Name</span>
+      <form onSubmit={handleSaveName} className="surface-card rounded-2xl p-6 space-y-4">
+        <div className="flex items-center gap-2 font-medium text-sm text-[#ededed]">
+          <User className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+          <span>Temporary display name</span>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
@@ -49,65 +49,65 @@ export function Settings() {
             type="text"
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
-            placeholder="e.g. Bala, Rahul, Friend 1"
+            placeholder="Bala, Rahul, Friend 1"
             maxLength={40}
-            className="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 focus:border-violet-500 focus:outline-none text-sm"
+            className="flex-1 h-10 px-3.5 rounded-lg bg-[#232325] border border-[#ededed]/8 focus:border-[#ededed]/30 focus:outline-none text-sm text-[#ededed]"
           />
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition"
+            className="h-10 px-4 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] transition-colors duration-150"
           >
-            Save Display Name
+            Save name
           </button>
         </div>
 
-        <div className="text-xs text-zinc-400 space-y-1 pt-1">
-          <div>
-            Anonymous Participant ID:{' '}
-            <code className="text-violet-300 bg-white/5 px-2 py-0.5 rounded">
+        <div className="text-xs text-[#a1a1a6] space-y-1.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Anonymous ID:</span>
+            <code className="font-mono text-[#ededed] bg-[#232325] px-2 py-0.5 rounded">
               {identity.participantId}
             </code>
           </div>
-          <p className="text-zinc-500">
-            Note: No account or login is used. Clearing your browser&apos;s site data will
-            remove this temporary ID and display name.
+          <p className="text-[#85858b]">
+            No account or login is used. Clearing browser site data removes this temporary ID
+            and display name.
           </p>
         </div>
       </form>
 
       {/* PWA & Session Data */}
-      <div className="glass-card rounded-2xl p-6 space-y-4">
+      <div className="surface-card rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2 font-semibold text-base">
-            <Shield className="w-4 h-4 text-emerald-400" />
-            <span>Session &amp; App</span>
+          <div className="flex items-center gap-2 font-medium text-sm text-[#ededed]">
+            <Shield className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+            <span>Session &amp; app</span>
           </div>
           {pwaInstallPrompt ? (
             <button
               onClick={() => void triggerPwaInstall()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white"
+              className="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] transition-colors duration-150"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Install SyncTune App</span>
+              <Download className="w-4 h-4" strokeWidth={1.5} />
+              <span>Install SyncTune</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              App Ready
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#a1a1a6]">
+              <CheckCircle2 className="w-4 h-4 text-[#4cc38a]" strokeWidth={1.5} />
+              <span>App ready</span>
             </span>
           )}
         </div>
 
-        <div className="pt-2 border-t border-white/8 flex items-center justify-between flex-wrap gap-3">
-          <p className="text-xs text-zinc-400">
-            Clear your locally stored display name, active room session, and temporary participant ID.
+        <div className="pt-4 border-t border-[#ededed]/8 flex items-center justify-between flex-wrap gap-3">
+          <p className="text-xs text-[#a1a1a6]">
+            Clear your locally stored display name, active room session, and participant ID.
           </p>
           <button
             onClick={() => void resetLocalData()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition"
+            className="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg bg-[#232325] hover:bg-[#e5484d]/15 border border-[#ededed]/8 hover:border-[#e5484d]/30 text-xs font-medium text-[#e5484d] transition-colors duration-150"
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear Local Data</span>
+            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+            <span>Clear local data</span>
           </button>
         </div>
       </div>

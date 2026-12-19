@@ -8,18 +8,18 @@ export function ChatPage() {
 
   if (!room.credentials) {
     return (
-      <div className="glass-card rounded-2xl p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
-        <MessageSquare className="w-10 h-10 text-violet-400 mx-auto" />
-        <h2 className="text-xl font-bold">No Active Room Chat</h2>
-        <p className="text-xs sm:text-sm text-zinc-400">
-          Join or create an Online Room to chat in real time with other listeners.
+      <div className="surface-card rounded-2xl p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
+        <MessageSquare className="w-8 h-8 text-[#85858b] mx-auto" strokeWidth={1.5} />
+        <h2 className="text-lg font-medium text-[#ededed]">No active room chat</h2>
+        <p className="text-sm text-[#a1a1a6]">
+          Join or create an online room to chat in real time with other listeners.
         </p>
         <Link
           to="/online-room"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white"
+          className="h-10 px-4 inline-flex items-center gap-2 rounded-lg bg-[#ededed] hover:bg-white text-xs font-medium text-[#141415] transition-colors duration-150"
         >
-          <Radio className="w-4 h-4" />
-          <span>Go to Online Room</span>
+          <Radio className="w-4 h-4" strokeWidth={1.5} />
+          <span>Go to online room</span>
         </Link>
       </div>
     );
@@ -28,11 +28,11 @@ export function ChatPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          Room Chat — {room.credentials.roomName}
+        <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#ededed]">
+          Room chat — {room.credentials.roomName}
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-          Chatting as <span className="text-violet-300 font-medium">{identity.displayName || 'Guest'}</span>
+        <p className="text-xs text-[#a1a1a6] mt-1">
+          Chatting as <span className="text-[#ededed] font-medium">{identity.displayName || 'Guest'}</span>
         </p>
       </div>
 

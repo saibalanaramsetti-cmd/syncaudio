@@ -4,7 +4,6 @@ import {
   Download,
   Instagram,
   ListMusic,
-  LockOpen,
   MessageCircle,
   Phone,
   Radio,
@@ -17,145 +16,177 @@ export function Home() {
   const { pwaInstallPrompt, triggerPwaInstall, room } = useSyncTune();
 
   return (
-    <div className="space-y-10 py-2">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl glass-card p-6 sm:p-10 lg:p-12 purple-glow">
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-violet-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-xs font-medium text-violet-200">
-            <LockOpen className="w-3.5 h-3.5" />
-            <span>100% Login-Free • No Signup • Open &amp; Listen</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Listen together.{' '}
-            <span className="bg-gradient-to-r from-violet-400 to-purple-300 bg-clip-text text-transparent">
-              Stay in sync.
-            </span>
+    <div className="space-y-12 py-4">
+      {/* Asymmetric Split Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7 space-y-5">
+          <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.02em] text-[#ededed] leading-[1.06]">
+            Listen together, stay in sync
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
-            SyncTune is a collaborative music-listening web app built for instant group
-            sessions. Create a room, share a 6-character code, upload MP3s, and play audio
-            across all connected phones and laptops in unison.
+          <p className="text-base sm:text-lg text-[#a1a1a6] leading-relaxed max-w-xl">
+            Open a room, share a 6-character code or QR, and play uploaded audio or YouTube
+            links across every phone and laptop in the room without creating an account.
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/online-room"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition"
+              className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-[#ededed] hover:bg-white text-sm font-medium text-[#141415] transition-colors duration-150"
             >
-              <Radio className="w-4 h-4" />
-              <span>{room.credentials ? `Open Room (${room.credentials.code})` : 'Create or Join Room'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>
+                {room.credentials
+                  ? `Open room (${room.credentials.code})`
+                  : 'Create or join room'}
+              </span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
+
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 text-sm font-semibold text-zinc-100 transition"
+              className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-sm font-medium text-[#ededed] transition-colors duration-150"
             >
               <span>Dashboard</span>
             </Link>
+
             {pwaInstallPrompt && (
               <button
                 onClick={() => void triggerPwaInstall()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-sm font-semibold text-emerald-200 transition"
+                className="h-11 px-4 inline-flex items-center gap-2 rounded-lg bg-transparent hover:bg-[#19191b] border border-[#ededed]/8 text-sm font-medium text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150"
               >
-                <Download className="w-4 h-4" />
-                <span>Install App</span>
+                <Download className="w-4 h-4" strokeWidth={1.5} />
+                <span>Install app</span>
               </button>
             )}
           </div>
         </div>
+
+        {/* Product Moment: Live Room Sync Preview */}
+        <div className="lg:col-span-5">
+          <div className="surface-card rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#ededed]/8 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" />
+                <span className="text-sm font-medium text-[#ededed]">Weekend session</span>
+              </div>
+              <span className="text-xs font-mono text-[#e5a04d] tabular-nums">
+                2PVBC2
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-[#232325] border border-[#ededed]/8 p-3.5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-[#ededed] truncate">
+                    Midnight City (Audio)
+                  </div>
+                  <div className="text-xs text-[#85858b] truncate">
+                    Synced across 3 devices
+                  </div>
+                </div>
+                <span className="text-xs font-mono text-[#a1a1a6] tabular-nums shrink-0">
+                  01:42 / 03:54
+                </span>
+              </div>
+              <div className="h-1 w-full rounded-full bg-[#141415] overflow-hidden">
+                <div className="h-full w-[44%] bg-[#e5a04d] rounded-full" />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-[#85858b]">
+              <div className="flex items-center gap-3">
+                <span className="text-[#ededed]">Bala · Host</span>
+                <span>Rahul</span>
+                <span>Friend 1</span>
+              </div>
+              <span className="font-mono text-[#4cc38a] tabular-nums">±18 ms</span>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Core Online Features */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {/* Asymmetric Feature Grid */}
+      <section className="grid grid-cols-1 md:grid-cols-12 gap-5">
         <Link
           to="/online-room"
-          className="glass-card rounded-2xl p-6 hover:border-violet-400/40 transition group space-y-3"
+          className="md:col-span-6 surface-card rounded-2xl p-6 hover:bg-[#1e1e21] transition-colors duration-150 space-y-2.5"
         >
-          <div className="w-11 h-11 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-300">
-            <Radio className="w-5 h-5" />
+          <div className="flex items-center gap-2.5 text-[#ededed]">
+            <Radio className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">6-character code and QR join</h2>
           </div>
-          <h2 className="text-lg font-bold text-white group-hover:text-violet-300 transition">
-            6-Character Room Sync
-          </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Create a room in one tap and let friends join from any phone or laptop using a
-            simple 6-character code.
+          <p className="text-sm text-[#a1a1a6] leading-relaxed">
+            Start a private room in one tap and share a 6-character code or scannable QR code
+            so friends can join from any phone browser.
           </p>
         </Link>
 
         <Link
           to="/queue"
-          className="glass-card rounded-2xl p-6 hover:border-emerald-400/40 transition group space-y-3"
+          className="md:col-span-3 surface-card rounded-2xl p-6 hover:bg-[#1e1e21] transition-colors duration-150 space-y-2.5"
         >
-          <div className="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
-            <ListMusic className="w-5 h-5" />
+          <div className="flex items-center gap-2.5 text-[#ededed]">
+            <ListMusic className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">Audio and YouTube</h2>
           </div>
-          <h2 className="text-lg font-bold text-white group-hover:text-emerald-300 transition">
-            Shared Cloud Queue
-          </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Upload MP3 tracks (up to 25 MB) to private room storage with signed URLs and
-            host-controlled playback.
+          <p className="text-sm text-[#a1a1a6] leading-relaxed">
+            Upload any audio file up to 25 MB or paste YouTube video and playlist links into
+            the shared queue.
           </p>
         </Link>
 
         <Link
           to="/chat"
-          className="glass-card rounded-2xl p-6 hover:border-sky-400/40 transition group space-y-3"
+          className="md:col-span-3 surface-card rounded-2xl p-6 hover:bg-[#1e1e21] transition-colors duration-150 space-y-2.5"
         >
-          <div className="w-11 h-11 rounded-xl bg-sky-600/20 border border-sky-500/30 flex items-center justify-center text-sky-300">
-            <Users className="w-5 h-5" />
+          <div className="flex items-center gap-2.5 text-[#ededed]">
+            <Users className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+            <h2 className="text-base font-medium">Live room chat</h2>
           </div>
-          <h2 className="text-lg font-bold text-white group-hover:text-sky-300 transition">
-            Live Listeners &amp; Chat
-          </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            See everyone connected to your room, stay synced across tabs, and chat in real
-            time without any account.
+          <p className="text-sm text-[#a1a1a6] leading-relaxed">
+            See connected listeners and chat in real time while the host controls playback.
           </p>
         </Link>
       </section>
 
       {/* Privacy Notice */}
-      <section className="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+      <section className="surface-card rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <ShieldCheck
+            className="w-4 h-4 text-[#85858b] shrink-0 mt-0.5"
+            strokeWidth={1.5}
+          />
           <div>
-            <h3 className="text-sm font-semibold text-white">
-              Privacy-First, Account-Free Architecture
+            <h3 className="text-sm font-medium text-[#ededed]">
+              Account-free temporary sessions
             </h3>
-            <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
-              SyncTune generates a random temporary participant ID in your browser and never
-              asks for email, passwords, or accounts.
+            <p className="text-xs text-[#a1a1a6] mt-1 max-w-2xl">
+              SyncTune generates a random participant ID in your browser and deletes room
+              audio files when the host ends the room.
             </p>
           </div>
         </div>
         <Link
           to="/settings"
-          className="px-4 py-2 rounded-xl bg-white/6 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-200 shrink-0"
+          className="h-9 px-3.5 inline-flex items-center rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] shrink-0 transition-colors duration-150"
         >
-          Privacy &amp; Settings
+          Privacy &amp; settings
         </Link>
       </section>
 
       {/* Creator Contact Footer */}
-      <footer className="glass-card rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-xs text-zinc-400">
-          Built by <span className="font-semibold text-zinc-200">Sai Bala</span> • Connect with me
+      <footer className="surface-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-xs text-[#85858b]">
+          Built by <span className="font-medium text-[#ededed]">Sai Bala</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href="tel:+919182869779"
             title="Call +91 9182869779"
             aria-label="Call +91 9182869779"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-violet-600/25 border border-white/10 hover:border-violet-400/40 text-xs font-medium text-zinc-200 transition"
+            className="h-9 px-3 inline-flex items-center gap-2 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] font-mono tabular-nums transition-colors duration-150"
           >
-            <Phone className="w-4 h-4 text-violet-400" />
+            <Phone className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
             <span>9182869779</span>
           </a>
 
@@ -165,9 +196,9 @@ export function Home() {
             rel="noopener noreferrer"
             title="WhatsApp"
             aria-label="WhatsApp"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-emerald-600/25 border border-white/10 hover:border-emerald-400/40 text-xs font-medium text-zinc-200 transition"
+            className="h-9 px-3 inline-flex items-center gap-2 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] transition-colors duration-150"
           >
-            <MessageCircle className="w-4 h-4 text-emerald-400" />
+            <MessageCircle className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
             <span>WhatsApp</span>
           </a>
 
@@ -177,9 +208,9 @@ export function Home() {
             rel="noopener noreferrer"
             title="Instagram"
             aria-label="Instagram"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/6 hover:bg-pink-600/25 border border-white/10 hover:border-pink-400/40 text-xs font-medium text-zinc-200 transition"
+            className="h-9 px-3 inline-flex items-center gap-2 rounded-lg bg-[#232325] hover:bg-[#2a2a2d] border border-[#ededed]/8 text-xs font-medium text-[#ededed] transition-colors duration-150"
           >
-            <Instagram className="w-4 h-4 text-pink-400" />
+            <Instagram className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
             <span>Instagram</span>
           </a>
         </div>
